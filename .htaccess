@@ -1,31 +1,7 @@
-# Project root
-# 1. Hide the private folders and files from the browser.
-# 2. Old .php pages in this folder still open directly (until they are moved to MVC).
-# 3. Every other address goes to the MVC application in public/.
+# Send every address that is not a real file (css, js, images) to the front controller
 Options -Indexes
 
 RewriteEngine On
-
-# 0. HTTPS on a real server (bonus): every http:// address is sent to https:// for good (301).
-#    Local and campus-network addresses (localhost, 127.x, 10.x, 172.16-31.x, 192.168.x) stay on
-#    http, so XAMPP and a demo on the local Wi-Fi keep working without a certificate.
-#    X-Forwarded-Proto covers hosts where a proxy in front of Apache already speaks HTTPS.
-RewriteCond %{HTTPS} off
-RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
-RewriteCond %{HTTP_HOST} !^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|\[::1\]) [NC]
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-# 1. Private folders and files: 403 Forbidden
-RewriteRule ^(app|config|database|tests|vendor|docs|\.git)(/|$) - [F,L]
-RewriteRule ^(composer\.(json|lock|phar)|phpunit\.xml|phpcs\.xml|README\.md|\.gitignore)$ - [F,L]
-
-# Already inside public/: let public/.htaccess handle it
-RewriteRule ^public/ - [L]
-
-# The project's main address (the home page) also goes to the MVC application
-RewriteRule ^$ public/ [L]
-
-# 3. Not a real file or folder here (e.g. /login, /assets/css/style.css): forward to public/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ public/$1 [L]
+RewriteRule ^ index.php [QSA,L]
