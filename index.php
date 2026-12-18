@@ -1,50 +1,33 @@
 <?php
 /*
- * home/index.php
- * The home page.
- * Variables: $stats (lost, found, returned), $items (newest verified items)
+ * notifications/index.php
+ * The user's messages, newest first. Unread ones (before this visit) are highlighted.
+ * Variables: $notifications
  */
 ?>
-<section class="hero">
-    <h1>Lost something on campus?</h1>
-    <p>Search the items other students found, or report what you lost or found.</p>
+<h1>Notifications</h1>
 
-    <form class="hero-search" method="get" action="<?= url('search') ?>">
-        <input type="search" name="q" maxlength="100" placeholder="e.g. phone, keys, wallet..." aria-label="Search words">
-        <button type="submit" class="btn btn-light">Search</button>
-    </form>
-
-    <div class="hero-buttons">
-        <a class="btn btn-danger" href="<?= url('items/create?type=lost') ?>">I lost something</a>
-        <a class="btn btn-success" href="<?= url('items/create?type=found') ?>">I found something</a>
-    </div>
-</section>
-
-<section class="stats">
-    <div class="stat stat-lost">
-        <span class="stat-number"><?= e($stats['lost']) ?></span>
-        <span class="stat-label">Lost items</span>
-    </div>
-    <div class="stat stat-found">
-        <span class="stat-number"><?= e($stats['found']) ?></span>
-        <span class="stat-label">Found items</span>
-    </div>
-    <div class="stat">
-        <span class="stat-number"><?= e($stats['returned']) ?></span>
-        <span class="stat-label">Returned to owners</span>
-    </div>
-</section>
-
-<div class="page-header">
-    <h2>Newest items</h2>
-    <a href="<?= url('search') ?>">See all &rarr;</a>
-</div>
-
-<?php if ($items === []) : ?>
+<?php if ($notifications === []) : ?>
     <div class="card empty">
-        <p>No items yet. Be the first to report a lost or found item!</p>
+        <p>No notifications yet. You will get one when an admin checks your report,
+            or when a possible match for your item is posted.</p>
     </div>
 <?php else : ?>
-    <?php $cards = $items;
-    require __DIR__ . '/../partials/item-cards.php'; ?>
+    <ul class="card notification-list">
+        <?php foreach ($notifications as $note) : ?>
+            <li class="<?= (int) $note['is_read'] === 0 ? 'unread' : '' ?>">
+                <div>
+                    <?php if ((int) $note['is_read'] === 0) : ?>
+                        <span class="badge badge-pending">New</span>
+                    <?php endif; ?>
+                    <?php if ($note['item_id'] !== null) : ?>
+                        <a href="<?= url('items/' . $note['item_id']) ?>"><?= e($note['message']) ?></a>
+                    <?php else : ?>
+                        <?= e($note['message']) ?>
+                    <?php endif; ?>
+                </div>
+                <span class="muted"><?= e(format_date($note['created_at'])) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
 <?php endif; ?>
