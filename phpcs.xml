@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+    Coding standard for the project: PSR-12.
+    Run it with:  php composer.phar lint      (fix the layout issues it can fix: php composer.phar lint-fix)
+-->
+<ruleset name="Campus Lost and Found">
+    <description>PSR-12 for all PHP code, tests and templates.</description>
+
+    <file>app</file>
+    <file>config</file>
+    <file>public</file>
+    <file>tests</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12"/>
+
+    <!--
+        The one exception: line length (a soft limit in PSR-12, reported as a warning) is not checked
+        in the view templates. They are HTML with short PHP echoes, and breaking a tag across lines
+        to stay under 120 characters makes them harder to read. All other PSR-12 rules still apply there.
+    -->
+    <rule ref="Generic.Files.LineLength">
+        <exclude-pattern>app/Views/*</exclude-pattern>
+    </rule>
+</ruleset>
